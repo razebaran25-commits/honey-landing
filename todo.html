@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مدیریت کارها | اپلیکیشن وب</title>
+  <meta name="description" content="اپلیکیشن مدیریت کارها با اولویت‌بندی، جستجو، ویرایش و حالت شب">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3d35c4;
+      --accent: #14b8a6;
+      --bg: #eef0ff;
+      --card: #ffffff;
+      --field: #f6f6ff;
+      --text: #1e1b4b;
+      --muted: #7c7fa3;
+      --border: #e3e5f7;
+      --danger: #ef4444;
+      --shadow: 0 24px 60px rgba(79, 70, 229, 0.18);
+      --high-bg: #fee2e2; --high-fg: #b91c1c;
+      --mid-bg: #fef3c7; --mid-fg: #a16207;
+      --low-bg: #dcfce7; --low-fg: #15803d;
+    }
+    [data-theme="dark"] {
+      --bg: #12122a;
+      --card: #1c1c3a;
+      --field: #25254a;
+      --text: #ececff;
+      --muted: #9a9cc4;
+      --border: #2f2f5a;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      --high-bg: #4a1d24; --high-fg: #fca5a5;
+      --mid-bg: #4a3a14; --mid-fg: #fcd34d;
+      --low-bg: #16402a; --low-fg: #86efac;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(79, 70, 229, 0.25), transparent 45%),
+        radial-gradient(circle at 0% 100%, rgba(20, 184, 166, 0.20), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px 60px;
+      line-height: 1.8;
+      transition: background .3s, color .3s;
+    }
+    button { font-family: inherit; }
+    .app {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      align-self: flex-start;
+      transition: background .3s;
+    }
+
+    /* ===== هدر ===== */
+    header {
+      background: linear-gradient(135deg, var(--primary), #7c6cf0);
+      color: #fff;
+      padding: 26px 26px 24px;
+    }
+    .head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    header h1 { font-size: 1.5rem; font-weight: 800; }
+    header p { opacity: 0.85; font-size: 0.88rem; }
+    .theme-btn {
+      width: 42px; height: 42px; flex-shrink: 0;
+      border: none; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff; font-size: 1.2rem;
+      cursor: pointer; transition: .2s;
+    }
+    .theme-btn:hover { background: rgba(255, 255, 255, 0.32); transform: rotate(15deg); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .stat {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .stat b { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.4; }
+    .stat span { font-size: 0.75rem; opacity: 0.9; }
+
+    .progress-wrap { margin-top: 16px; }
+    .progress-info { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; }
+    .bar { height: 8px; background: rgba(255, 255, 255, 0.28); border-radius: 8px; overflow: hidden; }
+    .bar span {
+      display: block; height: 100%; width: 0;
+      background: linear-gradient(90deg, #99f6e4, #fff);
+      border-radius: 8px;
+      transition: width .45s ease;
+    }
+
+    .body { padding: 22px 22px 6px; }
+
+    /* ===== فرم افزودن ===== */
+    .add-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .add-form .full { grid-column: 1 / -1; display: flex; gap: 10px; }
+    input[type="text"], input[type="search"], select {
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: var(--field);
+      color: var(--text);
+      transition: .2s;
+      min-width: 0;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+    }
+    select { width: auto; cursor: pointer; padding-left: 10px; padding-right: 12px; }
+    .add-btn {
+      font-weight: 700; font-size: 1rem;
+      border: none;
+      background: var(--primary); color: #fff;
+      padding: 0 24px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .add-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+    /* ===== ابزار ===== */
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 8px; }
+    .tools .search { flex: 1 1 160px; }
+    .tools input[type="search"] { padding: 9px 14px; font-size: 0.92rem; border-radius: 50px; }
+    .filters { display: flex; gap: 6px; }
+    .filters button {
+      font-weight: 500; font-size: 0.85rem;
+      border: none; background: var(--field); color: var(--muted);
+      padding: 7px 14px; border-radius: 50px;
+      cursor: pointer; transition: .2s;
+    }
+    .filters button.active { background: var(--primary); color: #fff; }
+
+    /* ===== لیست ===== */
+    ul { list-style: none; min-height: 70px; }
+    li {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 4px;
+      border-bottom: 1px solid var(--border);
+      animation: pop .3s ease;
+    }
+    li:last-child { border-bottom: none; }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .check {
+      width: 26px; height: 26px; flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      display: grid; place-items: center;
+      color: #fff; font-size: 0.85rem;
+      transition: .2s;
+    }
+    .check:hover { border-color: var(--primary); }
+    li.done .check { background: var(--accent); border-color: var(--accent); }
+
+    .content { flex: 1; min-width: 0; }
+    .text { word-break: break-word; cursor: text; }
+    li.done .text { text-decoration: line-through; color: var(--muted); }
+    .meta { margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem; font-weight: 700;
+      padding: 0 10px; border-radius: 50px;
+    }
+    .badge.high { background: var(--high-bg); color: var(--high-fg); }
+    .badge.mid  { background: var(--mid-bg);  color: var(--mid-fg); }
+    .badge.low  { background: var(--low-bg);  color: var(--low-fg); }
+    li.done .badge { opacity: 0.5; }
+
+    .edit-input { padding: 6px 12px; font-size: 0.98rem; border-radius: 10px; }
+
+    .icon-btn {
+      border: none; background: none;
+      color: var(--muted);
+      font-size: 1.05rem;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 10px;
+      transition: .2s;
+    }
+    .icon-btn:hover { background: var(--field); color: var(--primary); }
+    .icon-btn.del:hover { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+
+    .empty { text-align: center; color: var(--muted); padding: 34px 10px; }
+    .empty .emoji { font-size: 2.8rem; display: block; }
+
+    /* ===== فوتر ===== */
+    footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 22px 22px;
+      font-size: 0.86rem; color: var(--muted);
+    }
+    footer button { border: none; background: none; color: var(--danger); font-size: 0.86rem; cursor: pointer; }
+    footer button:hover { text-decoration: underline; }
+
+    /* ===== پیام بازگردانی ===== */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translate(-50%, 120px);
+      background: #1e1b4b; color: #fff;
+      padding: 12px 20px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      display: flex; align-items: center; gap: 16px;
+      font-size: 0.92rem;
+      transition: transform .35s ease;
+      z-index: 20;
+      max-width: calc(100% - 32px);
+    }
+    .toast.show { transform: translate(-50%, 0); }
+    .toast button {
+      border: none; background: none;
+      color: #99f6e4; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 440px) {
+      body { padding: 16px 10px 60px; }
+      .tools { flex-direction: column; align-items: stretch; }
+      .filters { justify-content: space-between; }
+      .filters button { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <header>
+      <div class="head-top">
+        <div>
+          <h1>کارهای من ✅</h1>
+          <p id="today"></p>
+        </div>
+        <button class="theme-btn" id="themeBtn" aria-label="تغییر حالت شب و روز">🌙</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="statTotal">۰</b><span>کل کارها</span></div>
+        <div class="stat"><b id="statDone">۰</b><span>انجام‌شده</span></div>
+        <div class="stat"><b id="statLeft">۰</b><span>باقی‌مانده</span></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-info"><span>پیشرفت امروز</span><span id="progressPercent">۰٪</span></div>
+        <div class="bar"><span id="barFill"></span></div>
+      </div>
+    </header>
+
+    <div class="body">
+      <form class="add-form" id="addForm">
+        <div class="full">
+          <input type="text" id="taskInput" placeholder="یک کار جدید بنویس..." maxlength="120" autocomplete="off" aria-label="کار جدید">
+        </div>
+        <select id="priorityInput" aria-label="اولویت">
+          <option value="mid">اولویت متوسط</option>
+          <option value="high">اولویت زیاد</option>
+          <option value="low">اولویت کم</option>
+        </select>
+        <button type="submit" class="add-btn">افزودن</button>
+      </form>
+
+      <div class="tools">
+        <div class="search"><input type="search" id="searchInput" placeholder="جستجو در کارها..." aria-label="جستجو"></div>
+        <div class="filters" id="filters">
+          <button class="active" data-filter="all">همه</button>
+          <button data-filter="active">در انتظار</button>
+          <button data-filter="done">انجام‌شده</button>
+        </div>
+      </div>
+
+      <ul id="list"></ul>
+    </div>
+
+    <footer>
+      <span id="leftCount"></span>
+      <button id="clearDone">پاک کردن انجام‌شده‌ها</button>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status">
+    <span>کار حذف شد</span>
+    <button id="undoBtn">بازگردانی</button>
+  </div>
+
+  <script>
+    const KEY = "todo-tasks-v2";
+    const OLD_KEY = "todo-tasks-v1";
+    const THEME_KEY = "todo-theme";
+    const PRIORITY_LABEL = { high: "اولویت زیاد", mid: "اولویت متوسط", low: "اولویت کم" };
+    const PRIORITY_ORDER = { high: 0, mid: 1, low: 2 };
+
+    const $ = id => document.getElementById(id);
+    const form = $("addForm"), input = $("taskInput"), priorityInput = $("priorityInput");
+    const list = $("list"), filtersBox = $("filters"), searchInput = $("searchInput");
+    const toast = $("toast"), undoBtn = $("undoBtn"), themeBtn = $("themeBtn");
+
+    let tasks = load();
+    let filter = "all";
+    let query = "";
+    let editingId = null;
+    let lastDeleted = null;
+    let toastTimer = null;
+
+    $("today").textContent =
+      new Date().toLocaleDateString("fa-IR", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+    const fa = n => Number(n).toLocaleString("fa-IR");
+
+    /* ===== ذخیره و بارگذاری ===== */
+    function load() {
+      try {
+        const v2 = JSON.parse(localStorage.getItem(KEY));
+        if (Array.isArray(v2)) return v2;
+        const v1 = JSON.parse(localStorage.getItem(OLD_KEY));
+        if (Array.isArray(v1)) return v1.map(t => ({ ...t, priority: "mid" }));
+      } catch (e) {}
+      return [];
+    }
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) {}
+    }
+
+    /* ===== حالت شب ===== */
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    (function initTheme() {
+      let t = null;
+      try { t = localStorage.getItem(THEME_KEY); } catch (e) {}
+      if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      applyTheme(t);
+    })();
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    });
+
+    /* ===== نمایش ===== */
+    function render() {
+      const q = query.trim().toLowerCase();
+      const shown = tasks.filter(t => {
+        const okFilter = filter === "all" ? true : filter === "done" ? t.done : !t.done;
+        const okQuery = !q || t.text.toLowerCase().includes(q);
+        return okFilter && okQuery;
+      });
+
+      list.innerHTML = "";
+
+      if (shown.length === 0) {
+        let emoji = "📝", msg = "هنوز کاری اضافه نکردی. اولین کار رو بنویس!";
+        if (q) { emoji = "🔍"; msg = "کاری با این عبارت پیدا نشد."; }
+        else if (filter === "active") { emoji = "🎉"; msg = "کار در انتظاری نداری. عالیه!"; }
+        else if (filter === "done") { emoji = "🕐"; msg = "هنوز کاری انجام نشده."; }
+        else if (tasks.length) { emoji = "📭"; msg = "کاری برای نمایش نیست."; }
+        const box = document.createElement("div");
+        box.className = "empty";
+        box.innerHTML = '<span class="emoji">' + emoji + "</span>" + msg;
+        list.appendChild(box);
+      }
+
+      shown.forEach(t => list.appendChild(buildItem(t)));
+      updateStats();
+
+      if (editingId !== null) {
+        const ed = list.querySelector(".edit-input");
+        if (ed) { ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); }
+      }
+    }
+
+    function buildItem(t) {
+      const li = document.createElement("li");
+      if (t.done) li.classList.add("done");
+
+      const check = document.createElement("button");
+      check.className = "check";
+      check.type = "button";
+      check.textContent = t.done ? "✓" : "";
+      check.setAttribute("aria-label", "تغییر وضعیت");
+      check.addEventListener("click", () => { t.done = !t.done; save(); render(); });
+
+      const content = document.createElement("div");
+      content.className = "content";
+
+      if (editingId === t.id) {
+        const ed = document.createElement("input");
+        ed.type = "text";
+        ed.className = "edit-input";
+        ed.value = t.text;
+        ed.maxLength = 120;
+        let finished = false;
+        const finish = commit => {
+          if (finished) return;
+          finished = true;
+          const v = ed.value.trim();
+          if (commit && v) { t.text = v; save(); }
+          editingId = null;
+          render();
+        };
+        ed.addEventListener("keydown", e => {
+          if (e.key === "Enter") finish(true);
+          if (e.key === "Escape") finish(false);
+        });
+        ed.addEventListener("blur", () => finish(true));
+        content.appendChild(ed);
+      } else {
+        const text = document.createElement("div");
+        text.className = "text";
+        text.textContent = t.text;
+        text.title = "برای ویرایش دوبار کلیک کن";
+        text.addEventListener("dblclick", () => { editingId = t.id; render(); });
+        content.appendChild(text);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const badge = document.createElement("span");
+      badge.className = "badge " + (t.priority || "mid");
+      badge.textContent = PRIORITY_LABEL[t.priority || "mid"];
+      meta.appendChild(badge);
+      content.appendChild(meta);
+
+      const edit = document.createElement("button");
+      edit.className = "icon-btn";
+      edit.type = "button";
+      edit.textContent = "✎";
+      edit.setAttribute("aria-label", "ویرایش");
+      edit.addEventListener("click", () => { editingId = t.id; render(); });
+
+      const del = document.createElement("button");
+      del.className = "icon-btn del";
+      del.type = "button";
+      del.textContent = "✕";
+      del.setAttribute("aria-label", "حذف");
+      del.addEventListener("click", () => removeTask(t.id));
+
+      li.append(check, content, edit, del);
+      return li;
+    }
+
+    function updateStats() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const left = total - done;
+      const percent = total ? Math.round((done / total) * 100) : 0;
+
+      $("statTotal").textContent = fa(total);
+      $("statDone").textContent = fa(done);
+      $("statLeft").textContent = fa(left);
+      $("progressPercent").textContent = fa(percent) + "٪";
+      $("barFill").style.width = percent + "%";
+      $("leftCount").textContent = fa(left) + " کار باقی مانده";
+      $("clearDone").style.visibility = done ? "visible" : "hidden";
+    }
+
+    /* ===== عملیات ===== */
+    function removeTask(id) {
+      const index = tasks.findIndex(t => t.id === id);
+      if (index === -1) return;
+      lastDeleted = { task: tasks[index], index };
+      tasks.splice(index, 1);
+      save(); render();
+      showToast();
+    }
+
+    function showToast() {
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 5000);
+    }
+
+    undoBtn.addEventListener("click", () => {
+      if (!lastDeleted) return;
+      tasks.splice(lastDeleted.index, 0, lastDeleted.task);
+      lastDeleted = null;
+      toast.classList.remove("show");
+      save(); render();
+    });
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const value = input.value.trim();
+      if (!value) { input.focus(); return; }
+      tasks.unshift({ id: Date.now(), text: value, done: false, priority: priorityInput.value });
+      // کارهای با اولویت بالاتر بالاتر قرار بگیرند (ترتیب ثابت)
+      tasks.sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
+      input.value = "";
+      save(); render();
+      input.focus();
+    });
+
+    filtersBox.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      filter = btn.dataset.filter;
+      filtersBox.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+
+    searchInput.addEventListener("input", () => { query = searchInput.value; render(); });
+
+    $("clearDone").addEventListener("click", () => {
+      tasks = tasks.filter(t => !t.done);
+      save(); render();
+    });
+
+    render();
+  </script>
+
+</body>
+</html>
